@@ -1,0 +1,776 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Asistente Dina LED</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #ffffff;
+  --surface: #f7f8fa;
+  --surface2: #eef0f4;
+  --border: #d8dce6;
+  --text: #1a1a2e;
+  --text2: #6b7280;
+  --accent: #0891b2;
+  --accent2: #0e7490;
+  --danger: #dc2626;
+  --warn: #d97706;
+  --blue: #2563eb;
+  --radius: 10px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+.app { max-width:1200px; margin:0 auto; padding:16px; }
+
+/* Header */
+.header { display:flex; align-items:center; justify-content:space-between; padding:20px 0; border-bottom:1px solid var(--border); margin-bottom:20px; }
+.header h1 { font-size:1.5rem; font-weight:700; letter-spacing:-0.5px; }
+.header h1 span { color:var(--accent); }
+.header-sub { font-size:0.8rem; color:var(--text2); font-family:'Space Mono',monospace; }
+
+/* Tabs */
+.tabs { display:flex; gap:4px; overflow-x:auto; padding-bottom:16px; border-bottom:1px solid var(--border); margin-bottom:20px; -webkit-overflow-scrolling:touch; }
+.tab { padding:10px 16px; border-radius:var(--radius); background:transparent; border:1px solid var(--border); color:var(--text2); cursor:pointer; font-size:0.82rem; font-family:'DM Sans',sans-serif; font-weight:500; white-space:nowrap; transition:all .2s; }
+.tab:hover { border-color:var(--accent); color:var(--text); }
+.tab.active { background:var(--accent); color:var(--bg); border-color:var(--accent); font-weight:700; }
+
+/* Sections */
+.section { display:none; }
+.section.active { display:block; }
+
+/* Cards */
+.card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:20px; margin-bottom:16px; }
+.card-title { font-size:1rem; font-weight:700; margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+.card-title .icon { font-size:1.2rem; }
+
+/* Inputs */
+.form-group { margin-bottom:14px; }
+.form-group label { display:block; font-size:0.78rem; color:var(--text2); margin-bottom:5px; font-family:'Space Mono',monospace; text-transform:uppercase; letter-spacing:.5px; }
+select, input[type="text"], input[type="number"], input[type="email"], input[type="date"], textarea {
+  width:100%; padding:10px 12px; background:var(--surface2); border:1px solid var(--border); border-radius:8px;
+  color:var(--text); font-family:'DM Sans',sans-serif; font-size:0.9rem; outline:none; transition:border .2s;
+}
+select:focus, input:focus, textarea:focus { border-color:var(--accent); }
+textarea { resize:vertical; min-height:80px; }
+
+/* Buttons */
+.btn { padding:10px 20px; border-radius:8px; border:none; cursor:pointer; font-family:'DM Sans',sans-serif; font-weight:600; font-size:0.85rem; transition:all .2s; }
+.btn-primary { background:var(--accent); color:var(--bg); }
+.btn-primary:hover { background:var(--accent2); transform:translateY(-1px); }
+.btn-secondary { background:var(--surface2); color:var(--text); border:1px solid var(--border); }
+.btn-secondary:hover { border-color:var(--accent); }
+.btn-danger { background:var(--danger); color:#fff; }
+.btn-sm { padding:6px 12px; font-size:0.78rem; }
+.btn-group { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+
+/* Table */
+.table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+table { width:100%; border-collapse:collapse; font-size:0.82rem; }
+th { background:var(--surface2); color:var(--text2); font-family:'Space Mono',monospace; font-size:0.72rem; text-transform:uppercase; letter-spacing:.5px; padding:10px 12px; text-align:left; white-space:nowrap; position:sticky; top:0; }
+td { padding:9px 12px; border-bottom:1px solid var(--border); white-space:nowrap; }
+tr:hover td { background:rgba(8,145,178,0.06); }
+
+/* Badges */
+.badge { display:inline-block; padding:3px 8px; border-radius:20px; font-size:0.72rem; font-weight:600; }
+.badge-alto { background:rgba(8,145,178,0.12); color:var(--accent); }
+.badge-medio { background:rgba(217,119,6,0.12); color:var(--warn); }
+.badge-bajo { background:rgba(220,38,38,0.1); color:var(--danger); }
+.badge-nulo { background:rgba(107,114,128,0.1); color:var(--text2); }
+
+/* Stats */
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:20px; }
+.stat { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:16px; text-align:center; }
+.stat-value { font-size:1.5rem; font-weight:700; color:var(--accent); font-family:'Space Mono',monospace; }
+.stat-label { font-size:0.72rem; color:var(--text2); margin-top:4px; text-transform:uppercase; letter-spacing:.5px; }
+
+/* Cotizacion output */
+.cotiz-output { background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:16px; font-family:'Space Mono',monospace; font-size:0.82rem; white-space:pre-wrap; line-height:1.6; }
+
+/* Search */
+.search-bar { margin-bottom:16px; }
+.search-bar input { max-width:400px; }
+
+/* Filters */
+.filters { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
+.filters select { width:auto; min-width:140px; }
+
+/* Responsive */
+@media(max-width:768px) {
+  .app { padding:10px; }
+  .header h1 { font-size:1.2rem; }
+  .stats { grid-template-columns:repeat(2,1fr); }
+  .filters { flex-direction:column; }
+  .filters select { width:100%; }
+}
+
+/* Scroll */
+.scroll-table { max-height:500px; overflow-y:auto; }
+.scroll-table::-webkit-scrollbar { width:6px; }
+.scroll-table::-webkit-scrollbar-track { background:var(--surface); }
+.scroll-table::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+
+/* Calculator */
+.calc-result { background:linear-gradient(135deg,rgba(8,145,178,0.06),rgba(14,116,144,0.03)); border:1px solid rgba(8,145,178,0.25); border-radius:var(--radius); padding:20px; margin-top:16px; }
+.calc-result h3 { color:var(--accent); margin-bottom:10px; font-size:0.95rem; }
+.calc-row { display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid rgba(0,0,0,0.05); font-size:0.85rem; }
+.calc-row span:last-child { font-family:'Space Mono',monospace; color:var(--accent); font-weight:600; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div>
+      <h1>Asistente <span>Dina LED</span></h1>
+      <div class="header-sub">Sistema de Cotización & Gestión</div>
+    </div>
+    <div class="header-sub" id="clock"></div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-tab="cotizar">💰 Cotizar</button>
+    <button class="tab" data-tab="stock">📦 Stock</button>
+    <button class="tab" data-tab="procesadores">🖥️ Procesadores</button>
+    <button class="tab" data-tab="yavax">🔧 Yavax</button>
+    <button class="tab" data-tab="ventas">📊 Ventas</button>
+    <button class="tab" data-tab="mail">✉️ Mail Daiana</button>
+    <button class="tab" data-tab="reservar">📋 Reservar</button>
+    <button class="tab" data-tab="calc">📐 Calculadora</button>
+  </div>
+
+  <!-- COTIZAR -->
+  <div class="section active" id="sec-cotizar">
+    <div class="card">
+      <div class="card-title"><span class="icon">💰</span> Nueva Cotización</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="form-group"><label>Cliente</label><input type="text" id="cot-cliente" placeholder="Nombre del cliente"></div>
+        <div class="form-group"><label>Fecha</label><input type="date" id="cot-fecha"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+        <div class="form-group"><label>Uso</label>
+          <select id="cot-uso"><option value="">Todos</option><option>INDOOR</option><option>OUTDOOR</option><option>SEMIOUTDOOR</option></select>
+        </div>
+        <div class="form-group"><label>Tipo</label>
+          <select id="cot-tipo"><option value="">Todos</option><option>FIX</option><option>RENTAL</option></select>
+        </div>
+        <div class="form-group"><label>Pitch</label>
+          <select id="cot-pitch"><option value="">Todos</option></select>
+        </div>
+      </div>
+      <div class="form-group"><label>Producto</label>
+        <select id="cot-producto"><option value="">Seleccioná pitch primero</option></select>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+        <div class="form-group"><label>Cantidad (m²)</label><input type="number" id="cot-m2" min="1" step="0.01" placeholder="m²"></div>
+        <div class="form-group"><label>Precio contado USD/m²</label><input type="text" id="cot-precio" readonly></div>
+        <div class="form-group"><label>Total USD</label><input type="text" id="cot-total" readonly style="font-weight:700;color:var(--accent)"></div>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="generarCotizacion()">Generar Cotización</button>
+        <button class="btn btn-secondary" onclick="limpiarCotizacion()">Limpiar</button>
+      </div>
+    </div>
+    <div class="card" id="cotiz-result" style="display:none">
+      <div class="card-title"><span class="icon">📄</span> Cotización Generada</div>
+      <div class="cotiz-output" id="cotiz-text"></div>
+      <div class="btn-group">
+        <button class="btn btn-primary btn-sm" onclick="copiarCotizacion()">📋 Copiar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STOCK -->
+  <div class="section" id="sec-stock">
+    <div class="stats" id="stock-stats"></div>
+    <div class="filters">
+      <select id="stock-filter-cat"><option value="">Todas las categorías</option><option>0-STOCK ALTO</option><option>1-STOCK MEDIO</option><option>2-STOCK BAJO</option><option>3-STOCK REMANENTE</option></select>
+      <select id="stock-filter-uso"><option value="">Todo uso</option><option>INDOOR</option><option>OUTDOOR</option><option>SEMIOUTDOOR</option></select>
+    </div>
+    <div class="search-bar"><input type="text" id="stock-search" placeholder="Buscar producto, solapa, pitch..."></div>
+    <div class="card"><div class="scroll-table table-wrap" id="stock-table"></div></div>
+  </div>
+
+  <!-- PROCESADORES -->
+  <div class="section" id="sec-procesadores">
+    <div class="card">
+      <div class="card-title"><span class="icon">🖥️</span> Stock de Video Procesadores</div>
+      <div class="search-bar"><input type="text" id="proc-search" placeholder="Buscar procesador..."></div>
+      <div class="scroll-table table-wrap" id="proc-table"></div>
+    </div>
+  </div>
+
+  <!-- YAVAX -->
+  <div class="section" id="sec-yavax">
+    <div class="card">
+      <div class="card-title"><span class="icon">🔧</span> Stock Yavax (Truss, Stage, Motores)</div>
+      <div class="search-bar"><input type="text" id="yavax-search" placeholder="Buscar equipo Yavax..."></div>
+      <div class="scroll-table table-wrap" id="yavax-table"></div>
+    </div>
+  </div>
+
+  <!-- VENTAS -->
+  <div class="section" id="sec-ventas">
+    <div class="stats" id="ventas-stats"></div>
+    <div class="filters">
+      <select id="ventas-year"><option value="">Todos los años</option><option>2024</option><option>2025</option><option>2026</option></select>
+    </div>
+    <div class="search-bar"><input type="text" id="ventas-search" placeholder="Buscar cliente, producto..."></div>
+    <div class="card"><div class="scroll-table table-wrap" id="ventas-table"></div></div>
+  </div>
+
+  <!-- MAIL DAIANA -->
+  <div class="section" id="sec-mail">
+    <div class="card">
+      <div class="card-title"><span class="icon">✉️</span> Generar Mail para Daiana</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="form-group"><label>Cliente</label><input type="text" id="mail-cliente" placeholder="Nombre"></div>
+        <div class="form-group"><label>Fecha venta</label><input type="date" id="mail-fecha"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+        <div class="form-group"><label>Producto</label><input type="text" id="mail-producto" placeholder="ej: P3.9 500x1000"></div>
+        <div class="form-group"><label>Cantidad paneles</label><input type="number" id="mail-cant" min="1"></div>
+        <div class="form-group"><label>Orden</label><input type="text" id="mail-orden" placeholder="ej: HJ66"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="form-group"><label>Monto USD</label><input type="number" id="mail-monto" step="0.01"></div>
+        <div class="form-group"><label>Condición de pago</label><input type="text" id="mail-pago" placeholder="ej: 30% anticipo, 70% entrega"></div>
+      </div>
+      <div class="form-group"><label>Notas adicionales</label><textarea id="mail-notas" placeholder="Observaciones..."></textarea></div>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="generarMail()">Generar Mail</button>
+      </div>
+    </div>
+    <div class="card" id="mail-result" style="display:none">
+      <div class="card-title"><span class="icon">📧</span> Mail Generado</div>
+      <div class="cotiz-output" id="mail-text"></div>
+      <div class="btn-group">
+        <button class="btn btn-primary btn-sm" onclick="copiarMail()">📋 Copiar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESERVAR -->
+  <div class="section" id="sec-reservar">
+    <div class="card">
+      <div class="card-title"><span class="icon">📋</span> Reservar Equipos</div>
+      <p style="color:var(--text2);font-size:0.85rem;margin-bottom:16px;">Antes de reservar, verificá:</p>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:20px">
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.85rem;cursor:pointer">
+          <input type="checkbox" class="check-reserva"> Cotización aprobada por el cliente
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.85rem;cursor:pointer">
+          <input type="checkbox" class="check-reserva"> Anticipo del 30% confirmado
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.85rem;cursor:pointer">
+          <input type="checkbox" class="check-reserva"> Stock verificado y disponible
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.85rem;cursor:pointer">
+          <input type="checkbox" class="check-reserva"> Procesador de video asignado
+        </label>
+      </div>
+      <a href="https://forms.gle/HFPXmdajX9DUBstn6" target="_blank" class="btn btn-primary" id="btn-reservar" style="display:inline-block;text-decoration:none;opacity:0.4;pointer-events:none">Abrir Formulario de Reserva →</a>
+    </div>
+  </div>
+
+  <!-- CALCULADORA -->
+  <div class="section" id="sec-calc">
+    <div class="card">
+      <div class="card-title"><span class="icon">📐</span> Calculadora Técnica (Dina Metric)</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="form-group"><label>Pitch</label>
+          <select id="calc-pitch">
+            <option value="">Seleccionar</option>
+            <option value="0.9">P0.9</option><option value="1.2">P1.2</option><option value="1.5">P1.5</option>
+            <option value="1.8">P1.8</option><option value="2.5">P2.5</option><option value="2.9">P2.9</option>
+            <option value="3.9">P3.9</option><option value="4">P4</option><option value="4.8">P4.8</option>
+            <option value="5">P5</option><option value="6.66">P6.66</option><option value="8">P8</option><option value="10">P10</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Gabinete</label>
+          <select id="calc-gab">
+            <option value="960x960">960x960</option><option value="640x480">640x480</option>
+            <option value="500x1000">500x1000</option><option value="500x500">500x500</option>
+            <option value="600x337.5">600x337.5</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="form-group"><label>Ancho (gabinetes)</label><input type="number" id="calc-ancho" min="1" value="10"></div>
+        <div class="form-group"><label>Alto (gabinetes)</label><input type="number" id="calc-alto" min="1" value="5"></div>
+      </div>
+      <button class="btn btn-primary" onclick="calcular()">Calcular</button>
+      <div class="calc-result" id="calc-result" style="display:none"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+const PRECIOS = [
+  {producto:"P0.9 IND FIX 600x337.5 COB",pitch:"P0.9",uso:"INDOOR",tipo:"FIX",precioM2:6950,gabW:600,gabH:337.5},
+  {producto:"P1.2 IND FIX 600x337.5 COB",pitch:"P1.2",uso:"INDOOR",tipo:"FIX",precioM2:3950,gabW:600,gabH:337.5},
+  {producto:"P1.5 IND FIX 600x337.5 GOB",pitch:"P1.5",uso:"INDOOR",tipo:"FIX",precioM2:2750,gabW:600,gabH:337.5},
+  {producto:"P1.5 IND RENT 500x500 GOB",pitch:"P1.5",uso:"INDOOR",tipo:"RENTAL",precioM2:2950,gabW:500,gabH:500},
+  {producto:"P1.8 IND FIX 640x480",pitch:"P1.8",uso:"INDOOR",tipo:"FIX",precioM2:1200,gabW:640,gabH:480},
+  {producto:"P1.8 POSTER RENTAL 640x1920",pitch:"P1.8",uso:"INDOOR",tipo:"RENTAL",precioM2:1800,gabW:640,gabH:1920},
+  {producto:"P2.5 IND FIX 640x480",pitch:"P2.5",uso:"INDOOR",tipo:"FIX",precioM2:780,gabW:640,gabH:480},
+  {producto:"P2.5 IND RENT 500x500 GOB",pitch:"P2.5",uso:"INDOOR",tipo:"RENTAL",precioM2:950,gabW:500,gabH:500},
+  {producto:"P2.5 SEMIOUT FIX 640x480",pitch:"P2.5",uso:"SEMIOUTDOOR",tipo:"FIX",precioM2:850,gabW:640,gabH:480},
+  {producto:"P2.9 IND RENT 500x500 CURVE",pitch:"P2.9",uso:"INDOOR",tipo:"RENTAL",precioM2:850,gabW:500,gabH:500},
+  {producto:"P2.9 IND RENT 500x1000 RECTO",pitch:"P2.9",uso:"INDOOR",tipo:"RENTAL",precioM2:820,gabW:500,gabH:1000},
+  {producto:"P2.9 SEMIOUT FIX 750x750",pitch:"P2.9",uso:"SEMIOUTDOOR",tipo:"FIX",precioM2:900,gabW:750,gabH:750},
+  {producto:"P3.9 IND RENT 500x1000",pitch:"P3.9",uso:"INDOOR",tipo:"RENTAL",precioM2:620,gabW:500,gabH:1000},
+  {producto:"P3.9 OUT RENT 500x1000",pitch:"P3.9",uso:"OUTDOOR",tipo:"RENTAL",precioM2:650,gabW:500,gabH:1000},
+  {producto:"P3.9 OUT RENT 500x500 CURVE",pitch:"P3.9",uso:"OUTDOOR",tipo:"RENTAL",precioM2:680,gabW:500,gabH:500},
+  {producto:"P4 IND FIX 640x480",pitch:"P4",uso:"INDOOR",tipo:"FIX",precioM2:520,gabW:640,gabH:480},
+  {producto:"P4 OUT FIX 960x960",pitch:"P4",uso:"OUTDOOR",tipo:"FIX",precioM2:580,gabW:960,gabH:960},
+  {producto:"P4.8 OUT RENT 500x1000",pitch:"P4.8",uso:"OUTDOOR",tipo:"RENTAL",precioM2:520,gabW:500,gabH:1000},
+  {producto:"P5 OUT FIX 960x960",pitch:"P5",uso:"OUTDOOR",tipo:"FIX",precioM2:980,gabW:960,gabH:960},
+  {producto:"P6.66 OUT FIX 960x960",pitch:"P6.66",uso:"OUTDOOR",tipo:"FIX",precioM2:750,gabW:960,gabH:960},
+  {producto:"P8 OUT FIX 960x960",pitch:"P8",uso:"OUTDOOR",tipo:"FIX",precioM2:680,gabW:960,gabH:960},
+  {producto:"P10 OUT FIX 960x960",pitch:"P10",uso:"OUTDOOR",tipo:"FIX",precioM2:580,gabW:960,gabH:960},
+];
+
+const STOCK = [
+  {orden:"HJ35",solapa:"HJ35-P4.8 VIDAL R1",producto:"P4,8 500x1000 OUT RENT G2 RECTO",panDisp:34,sqmDisp:17,uso:"OUTDOOR",seg:"RENTAL",pitch:"P4,8",cat:"0-STOCK ALTO"},
+  {orden:"HJ36",solapa:"HJ36-P4.8 R1-CAI",producto:"P4,8 500x1000 OUT RENT RECTO",panDisp:8,sqmDisp:4,uso:"OUTDOOR",seg:"RENTAL",pitch:"P4,8",cat:"2-STOCK BAJO"},
+  {orden:"HJ36",solapa:"HJ36-P4.8 R2-CAI",producto:"P4,8 500x500 OUT RENT RECTO",panDisp:18,sqmDisp:4.5,uso:"OUTDOOR",seg:"RENTAL",pitch:"P4,8",cat:"1-STOCK MEDIO"},
+  {orden:"HJ36",solapa:"HJ36-P4.8 45°-CAI",producto:"P4,8 500x500 OUT RENT 45°",panDisp:24,sqmDisp:6,uso:"OUTDOOR",seg:"RENTAL",pitch:"P4,8",cat:"1-STOCK MEDIO"},
+  {orden:"HJ36",solapa:"HJ36-P5",producto:"P5 960x960 OUT FIX",panDisp:1,sqmDisp:0.92,uso:"OUTDOOR",seg:"FIX",pitch:"P5",cat:"3-STOCK REMANENTE"},
+  {orden:"HJ39",solapa:"HJ39-P3.9",producto:"P3,9 500x1000 IND RENT G2 RECTO",panDisp:10,sqmDisp:5,uso:"INDOOR",seg:"RENTAL",pitch:"P3,9",cat:"1-STOCK MEDIO"},
+  {orden:"HJ42",solapa:"HJ42-P1.8",producto:"P1,8 640x480 IND FIX",panDisp:2,sqmDisp:0.61,uso:"INDOOR",seg:"FIX",pitch:"P1,8",cat:"3-STOCK REMANENTE"},
+  {orden:"HJ42",solapa:"HJ42-P3.9",producto:"P3,9 500x1000 IND RENT G2 RECTO",panDisp:2,sqmDisp:1,uso:"INDOOR",seg:"RENTAL",pitch:"P3,9",cat:"3-STOCK REMANENTE"},
+  {orden:"HJ42",solapa:"HJ42-P4.8",producto:"P4,8 500x1000 OUT RENT G2 RECTO",panDisp:2,sqmDisp:1,uso:"OUTDOOR",seg:"RENTAL",pitch:"P4,8",cat:"3-STOCK REMANENTE"},
+  {orden:"HJ42",solapa:"HJ42-P10",producto:"P10 960x960 OUT FIX",panDisp:1,sqmDisp:0.92,uso:"OUTDOOR",seg:"FIX",pitch:"P10",cat:"3-STOCK REMANENTE"},
+  {orden:"HJ44",solapa:"HJ44-P8",producto:"P8 960x960 OUT FIX",panDisp:1,sqmDisp:0.92,uso:"OUTDOOR",seg:"FIX",pitch:"P8",cat:"3-STOCK REMANENTE"},
+  {orden:"HJ45",solapa:"HJ45-P5",producto:"P5 960x960 OUT FIX",panDisp:3,sqmDisp:2.76,uso:"OUTDOOR",seg:"FIX",pitch:"P5",cat:"3-STOCK REMANENTE"},
+  {orden:"HJ45",solapa:"HJ45-P8",producto:"P8 960x960 OUT FIX",panDisp:1,sqmDisp:0.92,uso:"OUTDOOR",seg:"FIX",pitch:"P8",cat:"3-STOCK REMANENTE"},
+  {orden:"HJ45",solapa:"HJ45-P10",producto:"P10 960x960 OUT FIX",panDisp:9,sqmDisp:8.29,uso:"OUTDOOR",seg:"FIX",pitch:"P10",cat:"2-STOCK BAJO"},
+  {orden:"HJ45",solapa:"HJ45-P4",producto:"P4 640x480 IND FIX",panDisp:1,sqmDisp:0.31,uso:"INDOOR",seg:"FIX",pitch:"P4",cat:"3-STOCK REMANENTE"},
+  {orden:"HJ49",solapa:"HJ49-P8",producto:"P8 960x960 OUT FIX",panDisp:4,sqmDisp:3.69,uso:"OUTDOOR",seg:"FIX",pitch:"P8",cat:"3-STOCK REMANENTE"},
+  {orden:"HJ49",solapa:"HJ49-P10",producto:"P10 960x960 OUT FIX",panDisp:8,sqmDisp:7.37,uso:"OUTDOOR",seg:"FIX",pitch:"P10",cat:"2-STOCK BAJO"},
+  {orden:"HJ49",solapa:"HJ49-P1.8",producto:"P1,8 640x480 IND FIX",panDisp:1,sqmDisp:0.31,uso:"INDOOR",seg:"FIX",pitch:"P1,8",cat:"3-STOCK REMANENTE"},
+  {orden:"HJ49",solapa:"HJ49-P2.5",producto:"P2,5 640x480 IND FIX",panDisp:2,sqmDisp:0.61,uso:"INDOOR",seg:"FIX",pitch:"P2,5",cat:"3-STOCK REMANENTE"},
+  {orden:"HJ49",solapa:"HJ49-P4",producto:"P4 640x480 IND FIX",panDisp:18,sqmDisp:5.53,uso:"INDOOR",seg:"FIX",pitch:"P4",cat:"1-STOCK MEDIO"},
+  {orden:"LY08",solapa:"LY08",producto:"P2,5 640x480 IND FIX",panDisp:6,sqmDisp:1.84,uso:"INDOOR",seg:"FIX",pitch:"P2,5",cat:"2-STOCK BAJO"},
+  {orden:"LY11",solapa:"LY11-P2.5",producto:"P2,5 640x480 IND FIX",panDisp:5,sqmDisp:1.54,uso:"INDOOR",seg:"FIX",pitch:"P2,5",cat:"2-STOCK BAJO"},
+  {orden:"LY14",solapa:"LY14-P2.5",producto:"P2,5 640x480 IND FIX",panDisp:4,sqmDisp:1.23,uso:"INDOOR",seg:"FIX",pitch:"P2,5",cat:"3-STOCK REMANENTE"},
+  {orden:"HJ53",solapa:"HJ53-P1.5",producto:"P1,5 600x337.5 IND FIX GOB",panDisp:1,sqmDisp:0.2,uso:"INDOOR",seg:"FIX",pitch:"P1,5",cat:"3-STOCK REMANENTE"},
+  {orden:"HJ55",solapa:"HJ55-P4.8",producto:"P4,8 500x1000 OUT RENT G3 RECTO",panDisp:2,sqmDisp:1,uso:"OUTDOOR",seg:"RENTAL",pitch:"P4,8",cat:"3-STOCK REMANENTE"},
+  {orden:"HJ55",solapa:"HJ55-WINDOW",producto:"WINDOW P3,07 960x480 SEMIOUT FIX",panDisp:28,sqmDisp:12.9,uso:"SEMIOUTDOOR",seg:"FIX",pitch:"WINDOW",cat:"1-STOCK MEDIO"},
+  {orden:"HJ55",solapa:"HJ55-CUBE",producto:"CUBE P2,5 IND FIX",panDisp:14,sqmDisp:7.17,uso:"INDOOR",seg:"FIX",pitch:"CUBE",cat:"1-STOCK MEDIO"},
+  {orden:"HJ55",solapa:"HJ55-P6",producto:"P6,66 960x960 OUT FIX",panDisp:2,sqmDisp:1.84,uso:"OUTDOOR",seg:"FIX",pitch:"P6,66",cat:"3-STOCK REMANENTE"},
+  {orden:"HJ57",solapa:"HJ57-P6",producto:"P6,66 960x960 OUT FIX",panDisp:4,sqmDisp:3.69,uso:"OUTDOOR",seg:"FIX",pitch:"P6,66",cat:"3-STOCK REMANENTE"},
+  {orden:"HJ57",solapa:"HJ57-P1.2",producto:"P1,2 600x337.5 IND FIX GOB",panDisp:14,sqmDisp:2.84,uso:"INDOOR",seg:"FIX",pitch:"P1,2",cat:"1-STOCK MEDIO"},
+  {orden:"HJ61",solapa:"HJ61-P4.8 45",producto:"P4,8 500x500 OUT RENT G3 45°",panDisp:12,sqmDisp:3,uso:"OUTDOOR",seg:"RENTAL",pitch:"P4,8",cat:"1-STOCK MEDIO"},
+  {orden:"HJ63",solapa:"HJ63-P1.5",producto:"P1,5 600x337.5 IND FIX GOB",panDisp:4,sqmDisp:0.81,uso:"INDOOR",seg:"FIX",pitch:"P1,5",cat:"3-STOCK REMANENTE"},
+  {orden:"HJ63",solapa:"HJ63-P2.5",producto:"P2,5 640x480 IND FIX",panDisp:5,sqmDisp:1.54,uso:"INDOOR",seg:"FIX",pitch:"P2,5",cat:"2-STOCK BAJO"},
+  {orden:"HJ63",solapa:"HJ63-P4",producto:"P4 640x480 IND FIX",panDisp:108,sqmDisp:33.18,uso:"INDOOR",seg:"FIX",pitch:"P4",cat:"0-STOCK ALTO"},
+  {orden:"HJ63",solapa:"HJ63-P1.5 RENT",producto:"P1,5 500x500 IND RENT GOB G3",panDisp:60,sqmDisp:15,uso:"INDOOR",seg:"RENTAL",pitch:"P1,5",cat:"0-STOCK ALTO"},
+  {orden:"HJ63",solapa:"HJ63-P2.5 RENT",producto:"P2,5 500x500 IND RENT GOB G3",panDisp:36,sqmDisp:9,uso:"INDOOR",seg:"RENTAL",pitch:"P2,5",cat:"0-STOCK ALTO"},
+  {orden:"LY15",solapa:"LY15-P2.9",producto:"P2,9 500x500 IND RENT CURVO",panDisp:260,sqmDisp:65,uso:"INDOOR",seg:"RENTAL",pitch:"P2,9",cat:"0-STOCK ALTO"},
+  {orden:"HJ66",solapa:"HJ66-P1.2 COB",producto:"P1,2 600x337.5 IND FIX COB",panDisp:57,sqmDisp:11.54,uso:"INDOOR",seg:"FIX",pitch:"P1,2",cat:"0-STOCK ALTO"},
+  {orden:"HJ66",solapa:"HJ66-P2.9 C",producto:"P2,9 500x500 IND RENT G3 CURVE",panDisp:490,sqmDisp:122.5,uso:"INDOOR",seg:"RENTAL",pitch:"P2,9",cat:"0-STOCK ALTO"},
+  {orden:"HJ66",solapa:"HJ66-P2.9 45°",producto:"P2,9 500x500 IND RENT G3 45°",panDisp:60,sqmDisp:15,uso:"INDOOR",seg:"RENTAL",pitch:"P2,9",cat:"0-STOCK ALTO"},
+  {orden:"HJ66",solapa:"HJ66-P3.9 MRV",producto:"P3,9 500x1000 OUT RENT G3 RECTO",panDisp:2,sqmDisp:1,uso:"OUTDOOR",seg:"RENTAL",pitch:"P3,9",cat:"3-STOCK REMANENTE"},
+  {orden:"HJ66",solapa:"HJ66-P3.9 CORNER",producto:"P3,9 250X500 OUT RENT G3PRO CORNER",panDisp:22,sqmDisp:2.75,uso:"OUTDOOR",seg:"RENTAL",pitch:"P3,9",cat:"1-STOCK MEDIO"},
+  {orden:"UNI01",solapa:"UNI01-P2.5",producto:"P2,5 640x480 IND FIX",panDisp:148,sqmDisp:45.47,uso:"INDOOR",seg:"FIX",pitch:"P2,5",cat:"0-STOCK ALTO"},
+  {orden:"HJ72",solapa:"HJ72-P3.9 CORNER",producto:"P3,9 250X500 OUT RENT G3PRO CORNER",panDisp:36,sqmDisp:4.5,uso:"OUTDOOR",seg:"RENTAL",pitch:"P3,9",cat:"0-STOCK ALTO"},
+  {orden:"HJ72",solapa:"HJ72-P3.9 C2",producto:"P3,9 500x500 OUT RENT G3PRO CURVO",panDisp:48,sqmDisp:12,uso:"OUTDOOR",seg:"RENTAL",pitch:"P3,9",cat:"0-STOCK ALTO"},
+  {orden:"HJ74",solapa:"HJ74-P2.9 R1",producto:"P2,9 500x1000 IND RENT G3 RECTO",panDisp:144,sqmDisp:72,uso:"INDOOR",seg:"RENTAL",pitch:"P2,9",cat:"0-STOCK ALTO"},
+  {orden:"HJ74",solapa:"HJ74-P2.9 C1",producto:"P2,9 500x1000 IND RENT G3 CURVE",panDisp:216,sqmDisp:108,uso:"INDOOR",seg:"RENTAL",pitch:"P2,9",cat:"0-STOCK ALTO"},
+  {orden:"HJ74",solapa:"HJ74-P2.9 C2",producto:"P2,9 500x500 IND RENT G3 CURVE",panDisp:348,sqmDisp:87,uso:"INDOOR",seg:"RENTAL",pitch:"P2,9",cat:"0-STOCK ALTO"},
+  {orden:"HJ74",solapa:"HJ74-P2.9 CORNER",producto:"P2,9 250x500 IND RENT G3PRO CORNER",panDisp:96,sqmDisp:12,uso:"INDOOR",seg:"RENTAL",pitch:"P2,9",cat:"0-STOCK ALTO"},
+  {orden:"HJ74",solapa:"HJ74-P3.9 CORNER",producto:"P3,9 250X500 OUT RENT G3PRO CORNER",panDisp:104,sqmDisp:13,uso:"OUTDOOR",seg:"RENTAL",pitch:"P3,9",cat:"0-STOCK ALTO"},
+  {orden:"HJ75",solapa:"HJ75-POSTER",producto:"P1,8 640X1920 POSTER RENTAL",panDisp:33,sqmDisp:40.55,uso:"INDOOR",seg:"RENTAL",pitch:"P1,8",cat:"0-STOCK ALTO"},
+  {orden:"HJ75",solapa:"HJ75-P1.2 COB",producto:"P1,2 600x337.5 IND FIX COB",panDisp:57,sqmDisp:11.54,uso:"INDOOR",seg:"FIX",pitch:"P1,2",cat:"0-STOCK ALTO"},
+  {orden:"HJ75",solapa:"HJ75-P1.5 GOB",producto:"P1,5 640x480 IND FIX GOB",panDisp:100,sqmDisp:30.72,uso:"INDOOR",seg:"FIX",pitch:"P1,5",cat:"0-STOCK ALTO"},
+  {orden:"HJ75",solapa:"HJ75-P6.66",producto:"P6,66 960x960 OUT FIX",panDisp:210,sqmDisp:193.54,uso:"OUTDOOR",seg:"FIX",pitch:"P6,66",cat:"0-STOCK ALTO"},
+  {orden:"HJ75",solapa:"HJ75-P8",producto:"P8 960x960 OUT FIX",panDisp:55,sqmDisp:50.69,uso:"OUTDOOR",seg:"FIX",pitch:"P8",cat:"0-STOCK ALTO"},
+  {orden:"HJ75",solapa:"HJ75-P10",producto:"P10 960x960 OUT FIX",panDisp:40,sqmDisp:36.86,uso:"OUTDOOR",seg:"FIX",pitch:"P10",cat:"0-STOCK ALTO"},
+  {orden:"HJ78",solapa:"HJ78-P6.66",producto:"P6,66 960x960 OUT FIX",panDisp:240,sqmDisp:221.18,uso:"OUTDOOR",seg:"FIX",pitch:"P6,66",cat:"0-STOCK ALTO"},
+  {orden:"HJ78",solapa:"HJ78-P8",producto:"P8 960x960 OUT FIX",panDisp:240,sqmDisp:221.18,uso:"OUTDOOR",seg:"FIX",pitch:"P8",cat:"0-STOCK ALTO"},
+  {orden:"HJ78",solapa:"HJ78-P10",producto:"P10 960x960 OUT FIX",panDisp:282,sqmDisp:259.89,uso:"OUTDOOR",seg:"FIX",pitch:"P10",cat:"0-STOCK ALTO"},
+  {orden:"HJ78",solapa:"HJ78-TAXI",producto:"TAXI P2,5 960X320 OUT FIX",panDisp:25,sqmDisp:7.68,uso:"OUTDOOR",seg:"FIX",pitch:"TAXI",cat:"1-STOCK MEDIO"},
+  {orden:"UNI02",solapa:"UNI02-P1.8",producto:"P1,8 640x480 IND FIX",panDisp:404,sqmDisp:124.11,uso:"INDOOR",seg:"FIX",pitch:"P1,8",cat:"0-STOCK ALTO"},
+  {orden:"UNI02",solapa:"UNI02-P2.5",producto:"P2,5 640x480 IND FIX",panDisp:560,sqmDisp:172.03,uso:"INDOOR",seg:"FIX",pitch:"P2,5",cat:"0-STOCK ALTO"},
+  {orden:"HJ83",solapa:"HJ83-P0.9 COB",producto:"P0,9 600x337.5 IND FIX COB",panDisp:16,sqmDisp:3.24,uso:"INDOOR",seg:"FIX",pitch:"P0,9",cat:"1-STOCK MEDIO"},
+  {orden:"HJ83",solapa:"HJ83-P1.2 COB",producto:"P1,2 600x337.5 IND FIX COB",panDisp:32,sqmDisp:6.48,uso:"INDOOR",seg:"FIX",pitch:"P1,2",cat:"0-STOCK ALTO"},
+  {orden:"HJ83",solapa:"HJ83-P2.5",producto:"P2,5 640x480 SEMIOUT FIX",panDisp:64,sqmDisp:19.66,uso:"SEMIOUTDOOR",seg:"FIX",pitch:"P2,5",cat:"0-STOCK ALTO"},
+  {orden:"HJ83",solapa:"HJ83-P2.9",producto:"P2,9 750x750 SEMIOUT FIX OPEN FRAME",panDisp:64,sqmDisp:36,uso:"SEMIOUTDOOR",seg:"FIX",pitch:"P2,9",cat:"0-STOCK ALTO"},
+  {orden:"HJ83",solapa:"HJ83-P3.9 HOLO",producto:"P3,9 250x1000 SEMIOUT FIX HOLOGRAPHIC",panDisp:32,sqmDisp:8,uso:"SEMIOUTDOOR",seg:"FIX",pitch:"P3,9",cat:"0-STOCK ALTO"},
+  {orden:"HJ83",solapa:"HJ83-P4",producto:"P4 640x480 IND FIX",panDisp:432,sqmDisp:132.71,uso:"INDOOR",seg:"FIX",pitch:"P4",cat:"0-STOCK ALTO"},
+  {orden:"HJ83",solapa:"HJ83-P4 OUT",producto:"P4 960x960 OUT FIX",panDisp:260,sqmDisp:239.62,uso:"OUTDOOR",seg:"FIX",pitch:"P4",cat:"0-STOCK ALTO"},
+  {orden:"HJ83",solapa:"HJ83-P5",producto:"P5 960x960 OUT FIX",panDisp:144,sqmDisp:132.71,uso:"OUTDOOR",seg:"FIX",pitch:"P5",cat:"0-STOCK ALTO"},
+  {orden:"HJ83",solapa:"HJ83-P10",producto:"P10 960x960 OUT FIX",panDisp:240,sqmDisp:221.18,uso:"OUTDOOR",seg:"FIX",pitch:"P10",cat:"0-STOCK ALTO"},
+  {orden:"HJ83",solapa:"HJ83-LCD 32\"",producto:"LCD 32\" OPENFRAME SEMIOUT",panDisp:32,sqmDisp:32,uso:"SEMIOUTDOOR",seg:"FIX",pitch:"LCD",cat:"0-STOCK ALTO"},
+  {orden:"LY17",solapa:"LY17-P2.5 FLEX",producto:"P2,5 320x160 IND FIX MODULO FLEX",panDisp:1520,sqmDisp:77.82,uso:"INDOOR",seg:"RENTAL",pitch:"P2,5",cat:"0-STOCK ALTO"},
+  {orden:"HJ84",solapa:"HJ84-P3.9 R1 COMP",producto:"P3,9 500x1000 OUT RENT G3 RECTO",panDisp:210,sqmDisp:105,uso:"OUTDOOR",seg:"RENTAL",pitch:"P3,9",cat:"0-STOCK ALTO"},
+  {orden:"HJ84",solapa:"HJ84-P3.9 R1",producto:"P3,9 500x1000 OUT RENT G3 RECTO",panDisp:652,sqmDisp:326,uso:"OUTDOOR",seg:"RENTAL",pitch:"P3,9",cat:"0-STOCK ALTO"},
+  {orden:"HJ84",solapa:"HJ84-P3.9 C1",producto:"P3,9 500x1000 OUT RENT G3 CURVE",panDisp:258,sqmDisp:129,uso:"OUTDOOR",seg:"RENTAL",pitch:"P3,9",cat:"0-STOCK ALTO"},
+  {orden:"HJ84",solapa:"HJ84-P3.9 C2",producto:"P3,9 500x500 OUT RENT G3 CURVE",panDisp:288,sqmDisp:72,uso:"OUTDOOR",seg:"RENTAL",pitch:"P3,9",cat:"0-STOCK ALTO"},
+  {orden:"HJ84",solapa:"HJ84-P3.9 45°",producto:"P3,9 500x500 OUT RENT G3 45°",panDisp:96,sqmDisp:24,uso:"OUTDOOR",seg:"RENTAL",pitch:"P3,9",cat:"0-STOCK ALTO"},
+  {orden:"HJ84",solapa:"HJ84-P3.9 CORNER",producto:"P3,9 250X500 OUT RENT G3PRO CORNER",panDisp:40,sqmDisp:5,uso:"OUTDOOR",seg:"RENTAL",pitch:"P3,9",cat:"0-STOCK ALTO"},
+  {orden:"HJ84",solapa:"HJ84-P3.9 FLEX",producto:"P3,9 500x500 OUT RENT G3PRO SUPERFLEX",panDisp:120,sqmDisp:30,uso:"OUTDOOR",seg:"RENTAL",pitch:"P3,9",cat:"0-STOCK ALTO"},
+  {orden:"CN04",solapa:"F3-DF",producto:"MUPI F3 DOBLE FAZ",panDisp:2,sqmDisp:2,uso:"OUTDOOR",seg:"FIX",pitch:"MUPI",cat:"3-STOCK REMANENTE"},
+  {orden:"CN04",solapa:"F3-SF",producto:"MUPI F3 SIMPLE FAZ",panDisp:2,sqmDisp:2,uso:"OUTDOOR",seg:"FIX",pitch:"MUPI",cat:"3-STOCK REMANENTE"},
+  {orden:"CN04",solapa:"G2-SF",producto:"MUPI G2 SIMPLE FAZ",panDisp:1,sqmDisp:1,uso:"OUTDOOR",seg:"FIX",pitch:"MUPI",cat:"3-STOCK REMANENTE"},
+  {orden:"HJ11",solapa:"HJ11A2",producto:"P5 960x960 OUT FIX",panDisp:2,sqmDisp:1.84,uso:"OUTDOOR",seg:"FIX",pitch:"P5",cat:"3-STOCK REMANENTE"},
+  {orden:"HJ83",solapa:"HJ83-P3.07 H2 SF",producto:"P3,07 OUT FIX H2 SF SPECIAL MUPI",panDisp:4,sqmDisp:9.48,uso:"OUTDOOR",seg:"FIX",pitch:"P3,07",cat:"3-STOCK REMANENTE"},
+  {orden:"HJ83",solapa:"HJ83-P3.07 H2 DF",producto:"P3,07 OUT FIX H2 DF SPECIAL MUPI",panDisp:2,sqmDisp:4.74,uso:"OUTDOOR",seg:"FIX",pitch:"P3,07",cat:"3-STOCK REMANENTE"},
+  {orden:"HJ83",solapa:"HJ83-P6 FILM",producto:"P6 FILM TRANSPARENTE SEMIOUT FIX",panDisp:8,sqmDisp:1.92,uso:"SEMIOUTDOOR",seg:"FIX",pitch:"P6",cat:"2-STOCK BAJO"},
+  {orden:"HJ83",solapa:"HJ83-P3.9/P7.8",producto:"P3,9/P7,8 1000x1000 SEMIOUT FIX CURTAIN",panDisp:8,sqmDisp:8,uso:"SEMIOUTDOOR",seg:"FIX",pitch:"P3,9/P7,8",cat:"2-STOCK BAJO"},
+];
+
+const PROCESADORES = [
+  {equipo:"3G SDI INPUT CARD - VC6/VC10",orden:"NV12-3G SDI",disp:11,precio:null},
+  {equipo:"CVT10-S",orden:"NV07-CVT10S",disp:1,precio:990},
+  {equipo:"CVT320",orden:"NV07-CVT320",disp:1,precio:null},
+  {equipo:"MCTRL 300",orden:"NV07-MCTRL300",disp:3,precio:310},
+  {equipo:"MCTRL 4K",orden:"NV07-MCTRL4K",disp:2,precio:null},
+  {equipo:"MCTRL 660 PRO",orden:"NV07-660PRO",disp:1,precio:null},
+  {equipo:"MSD 300",orden:"NV06-MSD300",disp:7,precio:210},
+  {equipo:"MSD 600",orden:"NV06-MSD600",disp:3,precio:null},
+  {equipo:"VX1000",orden:"NV08-VX1000",disp:4,precio:null},
+  {equipo:"VX1000H",orden:"NV08-VX1000H",disp:2,precio:2431},
+  {equipo:"VX2000 PRO",orden:"NV08-VX2000PRO",disp:1,precio:null},
+  {equipo:"H5",orden:"NV08-H5",disp:0,precio:null},
+];
+
+const YAVAX = [
+  {seg:"TRUSS",equipo:"TRUSS 390X390 - 3M - BLACK",desc:"390mmx390mmx3M",total:24,disp:0},
+  {seg:"TRUSS",equipo:"TRUSS 390X390 - 2M - BLACK",desc:"390mmx390mmx2M",total:24,disp:0},
+  {seg:"TRUSS",equipo:"TRUSS 390X390 - 1M - BLACK",desc:"390mmx390mmx1M",total:30,disp:4},
+  {seg:"TRUSS",equipo:"TRUSS 390X390 - 0.5M - BLACK",desc:"390mmx390mmx0.5M",total:24,disp:0},
+  {seg:"TRUSS",equipo:"TRUSS 290X290 - 3M - BLACK",desc:"290mmx290mmx3M",total:12,disp:12},
+  {seg:"TRUSS",equipo:"TRUSS 290X290 - 2M - BLACK",desc:"290mmx290mmx2M",total:12,disp:12},
+  {seg:"TRUSS",equipo:"TRUSS 290X290 - 1M - BLACK",desc:"290mmx290mmx1M",total:12,disp:12},
+  {seg:"MOTOR",equipo:"MOTOR 1TN CM LODESTAR",desc:"1 Tonelada",total:12,disp:0},
+  {seg:"MOTOR",equipo:"MOTOR 0.5TN",desc:"0.5 Tonelada",total:12,disp:12},
+  {seg:"STAGE",equipo:"STAGE DECK 2x1M",desc:"Plataforma 2x1m",total:40,disp:20},
+  {seg:"STAGE",equipo:"STAGE PATA TELESCOPICA 1-1.4M",desc:"Regulable",total:80,disp:40},
+  {seg:"ACCESORIOS",equipo:"SLEEVE BLOCK 390",desc:"Para truss 390",total:48,disp:24},
+  {seg:"ACCESORIOS",equipo:"HALF COUPLER",desc:"Clamp",total:100,disp:50},
+];
+
+const VENTAS = [
+  {fecha:"26/06/2024",cliente:"TANGO PORTEÑO",producto:"P5 OUT FIX",monto:3244,pitch:"P5",orden:"HJ49",paneles:2},
+  {fecha:"31/07/2024",cliente:"Raul Ligaluppo",producto:"P10 OUT FIX",monto:4824,pitch:"P10",orden:"HJ42",paneles:4},
+  {fecha:"07/08/2024",cliente:"Daniel Drachenberg",producto:"P3.9 IND FIX",monto:24140,pitch:"P3.9",orden:"HJ49",paneles:35},
+  {fecha:"08/08/2024",cliente:"Emiliano Remolif",producto:"P2.5 IND FIX",monto:3000,pitch:"P2.5",orden:"HJ41",paneles:4},
+  {fecha:"14/08/2024",cliente:"Muni Rada Tilly",producto:"P8 OUT FIX",monto:12927,pitch:"P8",orden:"HJ45",paneles:12},
+  {fecha:"05/09/2024",cliente:"GERARDO COVELLI",producto:"P2.5 IND FIX",monto:38301,pitch:"P2.5",orden:"HJ49",paneles:42},
+  {fecha:"18/09/2024",cliente:"SILVIO URQUÍA",producto:"P2.5 IND FIX",monto:10700,pitch:"P2.5",orden:"HJ49",paneles:20},
+  {fecha:"26/09/2024",cliente:"TANGO PORTEÑO",producto:"P1.8 IND FIX",monto:6750,pitch:"P1.8",orden:"HJ49",paneles:8},
+  {fecha:"05/10/2024",cliente:"TANGO PORTEÑO",producto:"P5 OUT FIX",monto:19638,pitch:"P5",orden:"HJ49",paneles:12},
+  {fecha:"17/10/2024",cliente:"DAFMIX SOUND SRL",producto:"P3.9 IND RENT",monto:11400,pitch:"P3.9",orden:"HJ55",paneles:12},
+  {fecha:"22/10/2024",cliente:"Audio Meyer",producto:"P3.9 IND RENT",monto:48782,pitch:"P3.9",orden:"HJ61",paneles:70},
+  {fecha:"31/10/2024",cliente:"Carlos Luppi",producto:"P2.5 IND RENT",monto:63945,pitch:"P2.5",orden:"HJ63",paneles:48},
+  {fecha:"04/12/2024",cliente:"LEDS BOY GROUP",producto:"P3.9 IND RENT",monto:41655,pitch:"P3.9",orden:"HJ55",paneles:54},
+  {fecha:"02/01/2025",cliente:"Nicolas Martin",producto:"P4 IND FIX",monto:12476,pitch:"P4",orden:"HJ45",paneles:30},
+  {fecha:"27/01/2025",cliente:"LEDS BOY GROUP",producto:"P3.9 IND RENT",monto:72950,pitch:"P3.9",orden:"HJ63",paneles:54},
+  {fecha:"02/01/2025",cliente:"MEYER & ALLEGRINI",producto:"P3.9 OUT RENT",monto:54752,pitch:"P3.9",orden:"HJ66",paneles:40},
+  {fecha:"02/01/2025",cliente:"BORO EVENTOS",producto:"P3.9 IND RENT",monto:73860,pitch:"P3.9",orden:"HJ63",paneles:108},
+  {fecha:"02/01/2025",cliente:"Carlos Luppi",producto:"P3.9 OUT RENT",monto:66225,pitch:"P3.9",orden:"HJ63",paneles:96},
+  {fecha:"28/03/2025",cliente:"Fastias",producto:"P4.8 OUT RENT",monto:11600,pitch:"P4.8",orden:"HJ36",paneles:8},
+  {fecha:"23/04/2025",cliente:"Sidermet (Coraza Hierros)",producto:"P5 OUT FIX",monto:23719,pitch:"P5",orden:"HJ45",paneles:15},
+  {fecha:"10/04/2025",cliente:"LEDS BOY GROUP",producto:"P3.9 IND RENT",monto:18450,pitch:"P3.9",orden:"HJ66",paneles:60},
+  {fecha:"10/04/2025",cliente:"VICA NEUMATICOS",producto:"P6.66 OUT FIX",monto:34600,pitch:"P6.66",orden:"HJ66",paneles:24},
+  {fecha:"04/06/2025",cliente:"UCES",producto:"P1.5 IND FIX",monto:22220,pitch:"P1.5",orden:"HJ53",paneles:30},
+  {fecha:"02/07/2025",cliente:"Jose Mansilla",producto:"P3.9 OUT RENT",monto:9600,pitch:"P3.9",orden:"HJ66",paneles:12},
+  {fecha:"15/07/2025",cliente:"Ruben Miranda",producto:"P1.2 IND FIX",monto:20959,pitch:"P1.2",orden:"HJ66",paneles:20},
+  {fecha:"28/08/2025",cliente:"Fernando Boris",producto:"P1.8 IND FIX",monto:25668,pitch:"P1.8",orden:"UNI01",paneles:45},
+  {fecha:"29/10/2025",cliente:"Pablo Cygnus",producto:"P3.9 OUT RENT",monto:52925,pitch:"P3.9",orden:"HJ74",paneles:84},
+  {fecha:"04/11/2025",cliente:"Checho Batuecas",producto:"P3.9 OUT RENT",monto:20202,pitch:"P3.9",orden:"HJ74",paneles:22},
+  {fecha:"21/01/2026",cliente:"Modashi SRL",producto:"P2.5 IND FIX",monto:7535,pitch:"P2.5",orden:"UNI01",paneles:18},
+  {fecha:"23/01/2026",cliente:"Leds Boy Group",producto:"P1.8 IND",monto:18000,pitch:"P1.8",orden:"HJ75",paneles:24},
+  {fecha:"23/01/2026",cliente:"Meyer Allegrini",producto:"P3.9 OUT RENT",monto:39900,pitch:"P3.9",orden:"HJ74",paneles:60},
+  {fecha:"16/03/2026",cliente:"Leds Boy Group",producto:"P3.9 OUT RENT",monto:66357,pitch:"P3.9",orden:"HJ84",paneles:120},
+  {fecha:"27/03/2026",cliente:"Suondtec",producto:"P1.8 IND FIX",monto:4129,pitch:"P1.8",orden:"UNI02",paneles:9},
+];
+
+// ===== INIT =====
+document.addEventListener('DOMContentLoaded',()=>{
+  initTabs();initCotizar();renderStock();renderProcesadores();renderYavax();renderVentas();initReserva();
+  setInterval(()=>{const d=new Date();document.getElementById('clock').textContent=d.toLocaleString('es-AR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})},1000);
+  document.getElementById('cot-fecha').valueAsDate=new Date();
+  document.getElementById('mail-fecha').valueAsDate=new Date();
+});
+
+function initTabs(){
+  document.querySelectorAll('.tab').forEach(t=>{
+    t.addEventListener('click',()=>{
+      document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+      document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));
+      t.classList.add('active');
+      document.getElementById('sec-'+t.dataset.tab).classList.add('active');
+    });
+  });
+}
+
+// ===== COTIZAR =====
+function initCotizar(){
+  const pitches=[...new Set(PRECIOS.map(p=>p.pitch))];
+  const sel=document.getElementById('cot-pitch');
+  pitches.forEach(p=>{const o=document.createElement('option');o.value=p;o.textContent=p;sel.appendChild(o)});
+  ['cot-uso','cot-tipo','cot-pitch'].forEach(id=>document.getElementById(id).addEventListener('change',filterProducts));
+  document.getElementById('cot-producto').addEventListener('change',updatePrice);
+  document.getElementById('cot-m2').addEventListener('input',updateTotal);
+}
+
+function filterProducts(){
+  const uso=document.getElementById('cot-uso').value;
+  const tipo=document.getElementById('cot-tipo').value;
+  const pitch=document.getElementById('cot-pitch').value;
+  let filtered=PRECIOS.filter(p=>{
+    if(uso&&p.uso!==uso)return false;
+    if(tipo&&p.tipo!==tipo)return false;
+    if(pitch&&p.pitch!==pitch)return false;
+    return true;
+  });
+  const sel=document.getElementById('cot-producto');
+  sel.innerHTML='<option value="">Seleccioná un producto</option>';
+  filtered.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=`${p.producto} — USD ${p.precioM2}/m²`;o.dataset.idx=PRECIOS.indexOf(p);sel.appendChild(o)});
+}
+
+function updatePrice(){
+  const sel=document.getElementById('cot-producto');
+  if(!sel.value){document.getElementById('cot-precio').value='';document.getElementById('cot-total').value='';return;}
+  const opt=sel.selectedOptions[0];
+  const p=PRECIOS[opt.dataset.idx];
+  document.getElementById('cot-precio').value='USD '+p.precioM2.toLocaleString();
+  updateTotal();
+}
+
+function updateTotal(){
+  const sel=document.getElementById('cot-producto');
+  if(!sel.value)return;
+  const p=PRECIOS[sel.selectedOptions[0].dataset.idx];
+  const m2=parseFloat(document.getElementById('cot-m2').value)||0;
+  const total=m2*p.precioM2;
+  document.getElementById('cot-total').value='USD '+total.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+
+function generarCotizacion(){
+  const cliente=document.getElementById('cot-cliente').value||'—';
+  const fecha=document.getElementById('cot-fecha').value;
+  const sel=document.getElementById('cot-producto');
+  if(!sel.value){alert('Seleccioná un producto');return;}
+  const p=PRECIOS[sel.selectedOptions[0].dataset.idx];
+  const m2=parseFloat(document.getElementById('cot-m2').value)||0;
+  const total=m2*p.precioM2;
+  const txt=`═══════════════════════════════
+  COTIZACIÓN — DINA LED
+═══════════════════════════════
+Fecha: ${fecha}
+Cliente: ${cliente}
+───────────────────────────────
+Producto: ${p.producto}
+Uso: ${p.uso} | Tipo: ${p.tipo}
+Pitch: ${p.pitch}
+───────────────────────────────
+Superficie: ${m2} m²
+Precio unitario: USD ${p.precioM2}/m²
+───────────────────────────────
+TOTAL: USD ${total.toLocaleString('en',{minimumFractionDigits:2})} + IVA
+═══════════════════════════════
+Condiciones:
+• 30% anticipo para reserva
+• 70% contra entrega
+• Precios sujetos a cambio sin previo aviso
+═══════════════════════════════`;
+  document.getElementById('cotiz-text').textContent=txt;
+  document.getElementById('cotiz-result').style.display='block';
+}
+
+function copiarCotizacion(){navigator.clipboard.writeText(document.getElementById('cotiz-text').textContent);alert('Cotización copiada')}
+function limpiarCotizacion(){['cot-cliente','cot-m2','cot-precio','cot-total'].forEach(id=>document.getElementById(id).value='');document.getElementById('cotiz-result').style.display='none';}
+
+// ===== STOCK =====
+function renderStock(){
+  const avail=STOCK.filter(s=>s.panDisp>0);
+  const totalSqm=avail.reduce((a,s)=>a+s.sqmDisp,0);
+  const totalPan=avail.reduce((a,s)=>a+s.panDisp,0);
+  const alto=avail.filter(s=>s.cat==='0-STOCK ALTO').length;
+  document.getElementById('stock-stats').innerHTML=`
+    <div class="stat"><div class="stat-value">${avail.length}</div><div class="stat-label">Productos con stock</div></div>
+    <div class="stat"><div class="stat-value">${totalPan.toLocaleString()}</div><div class="stat-label">Paneles disponibles</div></div>
+    <div class="stat"><div class="stat-value">${totalSqm.toFixed(0)}</div><div class="stat-label">m² disponibles</div></div>
+    <div class="stat"><div class="stat-value">${alto}</div><div class="stat-label">Stock alto</div></div>`;
+  renderStockTable(avail);
+  ['stock-filter-cat','stock-filter-uso'].forEach(id=>document.getElementById(id).addEventListener('change',()=>filterStock()));
+  document.getElementById('stock-search').addEventListener('input',()=>filterStock());
+}
+
+function filterStock(){
+  const cat=document.getElementById('stock-filter-cat').value;
+  const uso=document.getElementById('stock-filter-uso').value;
+  const q=document.getElementById('stock-search').value.toLowerCase();
+  let f=STOCK.filter(s=>s.panDisp>0);
+  if(cat)f=f.filter(s=>s.cat===cat);
+  if(uso)f=f.filter(s=>s.uso===uso);
+  if(q)f=f.filter(s=>(s.producto+s.solapa+s.pitch+s.orden).toLowerCase().includes(q));
+  renderStockTable(f);
+}
+
+function renderStockTable(data){
+  const badgeClass=c=>c.includes('ALTO')?'badge-alto':c.includes('MEDIO')?'badge-medio':c.includes('BAJO')?'badge-bajo':'badge-nulo';
+  let html=`<table><thead><tr><th>Orden</th><th>Solapa</th><th>Producto</th><th>Uso</th><th>Tipo</th><th>Paneles</th><th>m²</th><th>Estado</th></tr></thead><tbody>`;
+  data.forEach(s=>{html+=`<tr><td>${s.orden}</td><td>${s.solapa}</td><td>${s.producto}</td><td>${s.uso}</td><td>${s.seg}</td><td style="font-family:'Space Mono';font-weight:600">${s.panDisp}</td><td style="font-family:'Space Mono'">${s.sqmDisp}</td><td><span class="badge ${badgeClass(s.cat)}">${s.cat.replace(/^\d-/,'')}</span></td></tr>`});
+  html+=`</tbody></table>`;
+  document.getElementById('stock-table').innerHTML=html;
+}
+
+// ===== PROCESADORES =====
+function renderProcesadores(){
+  let html=`<table><thead><tr><th>Equipo</th><th>Código</th><th>Disponibles</th><th>Precio USD</th></tr></thead><tbody>`;
+  PROCESADORES.forEach(p=>{
+    const color=p.disp>3?'var(--accent)':p.disp>0?'var(--warn)':'var(--danger)';
+    html+=`<tr><td style="font-weight:600">${p.equipo}</td><td>${p.orden}</td><td style="font-family:'Space Mono';font-weight:700;color:${color}">${p.disp}</td><td style="font-family:'Space Mono'">${p.precio?'USD '+p.precio.toLocaleString():'—'}</td></tr>`;
+  });
+  html+=`</tbody></table>`;
+  document.getElementById('proc-table').innerHTML=html;
+  document.getElementById('proc-search').addEventListener('input',e=>{
+    const q=e.target.value.toLowerCase();
+    const f=PROCESADORES.filter(p=>(p.equipo+p.orden).toLowerCase().includes(q));
+    let h=`<table><thead><tr><th>Equipo</th><th>Código</th><th>Disponibles</th><th>Precio USD</th></tr></thead><tbody>`;
+    f.forEach(p=>{const c=p.disp>3?'var(--accent)':p.disp>0?'var(--warn)':'var(--danger)';h+=`<tr><td style="font-weight:600">${p.equipo}</td><td>${p.orden}</td><td style="font-family:'Space Mono';font-weight:700;color:${c}">${p.disp}</td><td style="font-family:'Space Mono'">${p.precio?'USD '+p.precio.toLocaleString():'—'}</td></tr>`});
+    h+=`</tbody></table>`;document.getElementById('proc-table').innerHTML=h;
+  });
+}
+
+// ===== YAVAX =====
+function renderYavax(){
+  renderYavaxTable(YAVAX);
+  document.getElementById('yavax-search').addEventListener('input',e=>{
+    const q=e.target.value.toLowerCase();
+    renderYavaxTable(YAVAX.filter(y=>(y.equipo+y.seg+y.desc).toLowerCase().includes(q)));
+  });
+}
+function renderYavaxTable(data){
+  let html=`<table><thead><tr><th>Segmento</th><th>Equipo</th><th>Descripción</th><th>Total</th><th>Disponibles</th></tr></thead><tbody>`;
+  data.forEach(y=>{
+    const c=y.disp>10?'var(--accent)':y.disp>0?'var(--warn)':'var(--danger)';
+    html+=`<tr><td><span class="badge badge-alto">${y.seg}</span></td><td style="font-weight:600">${y.equipo}</td><td style="color:var(--text2)">${y.desc}</td><td style="font-family:'Space Mono'">${y.total}</td><td style="font-family:'Space Mono';font-weight:700;color:${c}">${y.disp}</td></tr>`;
+  });
+  html+=`</tbody></table>`;document.getElementById('yavax-table').innerHTML=html;
+}
+
+// ===== VENTAS =====
+function renderVentas(){
+  const totalUSD=VENTAS.reduce((a,v)=>a+v.monto,0);
+  const totalOps=VENTAS.length;
+  const v25=VENTAS.filter(v=>v.fecha.includes('2025'));
+  const v26=VENTAS.filter(v=>v.fecha.includes('2026'));
+  document.getElementById('ventas-stats').innerHTML=`
+    <div class="stat"><div class="stat-value">${totalOps}</div><div class="stat-label">Operaciones</div></div>
+    <div class="stat"><div class="stat-value">$${(totalUSD/1000).toFixed(0)}K</div><div class="stat-label">Total USD</div></div>
+    <div class="stat"><div class="stat-value">${v25.length}</div><div class="stat-label">Ventas 2025</div></div>
+    <div class="stat"><div class="stat-value">${v26.length}</div><div class="stat-label">Ventas 2026</div></div>`;
+  renderVentasTable(VENTAS);
+  document.getElementById('ventas-year').addEventListener('change',()=>filterVentas());
+  document.getElementById('ventas-search').addEventListener('input',()=>filterVentas());
+}
+
+function filterVentas(){
+  const year=document.getElementById('ventas-year').value;
+  const q=document.getElementById('ventas-search').value.toLowerCase();
+  let f=VENTAS;
+  if(year)f=f.filter(v=>v.fecha.includes(year));
+  if(q)f=f.filter(v=>(v.cliente+v.producto+v.orden).toLowerCase().includes(q));
+  renderVentasTable(f);
+}
+
+function renderVentasTable(data){
+  let html=`<table><thead><tr><th>Fecha</th><th>Cliente</th><th>Producto</th><th>Pitch</th><th>Orden</th><th>Paneles</th><th>Monto USD</th></tr></thead><tbody>`;
+  data.forEach(v=>{html+=`<tr><td>${v.fecha}</td><td style="font-weight:600">${v.cliente}</td><td>${v.producto}</td><td>${v.pitch}</td><td>${v.orden}</td><td style="font-family:'Space Mono'">${v.paneles}</td><td style="font-family:'Space Mono';font-weight:700;color:var(--accent)">$${v.monto.toLocaleString()}</td></tr>`});
+  html+=`</tbody></table>`;document.getElementById('ventas-table').innerHTML=html;
+}
+
+// ===== MAIL =====
+function generarMail(){
+  const c=document.getElementById('mail-cliente').value||'—';
+  const f=document.getElementById('mail-fecha').value;
+  const p=document.getElementById('mail-producto').value||'—';
+  const cant=document.getElementById('mail-cant').value||'—';
+  const orden=document.getElementById('mail-orden').value||'—';
+  const monto=document.getElementById('mail-monto').value||'—';
+  const pago=document.getElementById('mail-pago').value||'30% anticipo, 70% entrega';
+  const notas=document.getElementById('mail-notas').value;
+  const txt=`Asunto: Venta confirmada — ${c} — ${p}
+
+Hola Daiana,
+
+Te confirmo la siguiente venta:
+
+Cliente: ${c}
+Fecha: ${f}
+Producto: ${p}
+Cantidad de paneles: ${cant}
+Orden/Lote: ${orden}
+Monto total: USD ${parseFloat(monto).toLocaleString()}
+Condición de pago: ${pago}
+${notas?'\nNotas: '+notas:''}
+
+Por favor reservar el equipo y actualizar el stock.
+
+Saludos,
+JF`;
+  document.getElementById('mail-text').textContent=txt;
+  document.getElementById('mail-result').style.display='block';
+}
+function copiarMail(){navigator.clipboard.writeText(document.getElementById('mail-text').textContent);alert('Mail copiado')}
+
+// ===== RESERVA =====
+function initReserva(){
+  document.querySelectorAll('.check-reserva').forEach(cb=>{
+    cb.addEventListener('change',()=>{
+      const all=[...document.querySelectorAll('.check-reserva')].every(c=>c.checked);
+      const btn=document.getElementById('btn-reservar');
+      btn.style.opacity=all?'1':'0.4';
+      btn.style.pointerEvents=all?'auto':'none';
+    });
+  });
+}
+
+// ===== CALCULADORA =====
+function calcular(){
+  const pitch=parseFloat(document.getElementById('calc-pitch').value);
+  if(!pitch){alert('Seleccioná un pitch');return;}
+  const gab=document.getElementById('calc-gab').value.split('x');
+  const gabW=parseFloat(gab[0]),gabH=parseFloat(gab[1]);
+  const ancho=parseInt(document.getElementById('calc-ancho').value)||1;
+  const alto=parseInt(document.getElementById('calc-alto').value)||1;
+  const totalGab=ancho*alto;
+  const wMm=gabW*ancho,hMm=gabH*alto;
+  const wM=wMm/1000,hM=hMm/1000;
+  const area=wM*hM;
+  const pxW=Math.round(gabW/pitch)*ancho;
+  const pxH=Math.round(gabH/pitch)*alto;
+  const totalPx=pxW*pxH;
+  const bocas=Math.ceil(totalPx/650000);
+  const aspect=(wM/hM).toFixed(2);
+  const fhd=Math.round((Math.min(pxW,1920)/1920*100+Math.min(pxH,1080)/1080*100)/2);
+  let proc='MSD 300';
+  if(totalPx>650000)proc='MCTRL 300';
+  if(totalPx>1300000)proc='VX1000';
+  if(totalPx>2600000)proc='VX2000 PRO';
+  if(totalPx>6500000)proc='H5';
+  const div=document.getElementById('calc-result');
+  div.style.display='block';
+  div.innerHTML=`<h3>Resultado — P${pitch} ${ancho}x${alto} gabinetes</h3>
+    <div class="calc-row"><span>Gabinetes totales</span><span>${totalGab}</span></div>
+    <div class="calc-row"><span>Tamaño pantalla</span><span>${wM.toFixed(2)} x ${hM.toFixed(2)} m</span></div>
+    <div class="calc-row"><span>Superficie</span><span>${area.toFixed(2)} m²</span></div>
+    <div class="calc-row"><span>Resolución</span><span>${pxW} x ${pxH} px</span></div>
+    <div class="calc-row"><span>Total píxeles</span><span>${totalPx.toLocaleString()}</span></div>
+    <div class="calc-row"><span>Bocas de data</span><span>${bocas}</span></div>
+    <div class="calc-row"><span>Relación de aspecto</span><span>${aspect}</span></div>
+    <div class="calc-row"><span>% FHD</span><span>${fhd}%</span></div>
+    <div class="calc-row"><span style="font-weight:700">Procesador recomendado</span><span style="font-size:1.1rem">${proc}</span></div>`;
+}
+</script>
+</body>
+</html>
